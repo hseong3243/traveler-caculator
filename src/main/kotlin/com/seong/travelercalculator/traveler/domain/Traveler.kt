@@ -18,7 +18,7 @@ import java.util.*
 class Traveler(
     val name: String,
     @field:ManyToOne(fetch = FetchType.LAZY)
-    @field:JoinColumn(name = "traveler_id", nullable = false)
+    @field:JoinColumn(name = "trip_id", nullable = false)
     val trip: Trip,
 ) {
     @field:Id
