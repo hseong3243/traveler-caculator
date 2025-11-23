@@ -3,8 +3,9 @@ package com.seong.travelercalculator.trip.service
 import com.seong.travelercalculator.trip.domain.Trip
 import com.seong.travelercalculator.trip.domain.TripRepository
 import com.seong.travelercalculator.trip.service.dto.CreateTripRequest
-import jakarta.transaction.Transactional
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
 @Transactional
@@ -22,5 +23,10 @@ class TripService(
             endDate = request.endDate,
         )
         return tripRepository.save(trip)
+    }
+
+    @Transactional(readOnly = true)
+    fun getById(tripId: String): Trip {
+        return tripRepository.findByIdOrNull(tripId) ?: throw NoSuchElementException("존재하지 않는 여행입니다.")
     }
 }
