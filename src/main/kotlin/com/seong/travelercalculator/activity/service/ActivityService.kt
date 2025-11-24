@@ -2,9 +2,11 @@ package com.seong.travelercalculator.activity.service
 
 import com.seong.travelercalculator.activity.domain.Activity
 import com.seong.travelercalculator.activity.domain.ActivityRepository
+import com.seong.travelercalculator.activity.domain.Expense
 import com.seong.travelercalculator.activity.service.dto.CreateActivityRequest
-import com.seong.travelercalculator.itinerary.domain.Itinerary
 import com.seong.travelercalculator.itinerary.service.ItineraryService
+import com.seong.travelercalculator.traveler.domain.Traveler
+import com.seong.travelercalculator.traveler.service.TravelerService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -12,17 +14,36 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional
 class ActivityService(
     val activityRepository: ActivityRepository,
-    val itineraryService: ItineraryService
+    val itineraryService: ItineraryService,
+    val travelerService: TravelerService,
 ) {
     /**
      * 여정에 활동을 추가한다.
+     * 입력으로 들어온 amount 가 0보다 큰 경우 여행자에게 균등하게 분배한다.
      */
     fun addActivityToItinerary(request: CreateActivityRequest): Activity {
         val itinerary = itineraryService.getById(request.itineraryId)
+        val travelers = travelerService.findAllByTripId(itinerary.trip.id)
+
         val activity = Activity(
             name = request.name,
             itinerary = itinerary,
+            expenses = distributeAmount(request.amount, travelers),
         )
         return activityRepository.save(activity)
+    }
+
+    fun distributeAmount(amount: Int, travelers: List<Traveler>): List<Expense> {
+        val baseAmount = amount / travelers.size
+        val remainder = amount % travelers.size
+
+        return travelers
+            .shuffled()
+            .mapIndexed { idx, traveler ->
+                Expense(
+                    amount = if (idx < remainder) baseAmount + 1 else baseAmount,
+                    traveler = traveler,
+                )
+            }
     }
 }

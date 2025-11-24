@@ -1,11 +1,13 @@
 package com.seong.travelercalculator.activity.domain
 
 import com.seong.travelercalculator.itinerary.domain.Itinerary
+import jakarta.persistence.CascadeType
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
+import jakarta.persistence.OneToMany
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.LastModifiedDate
 import java.time.ZonedDateTime
@@ -20,6 +22,9 @@ class Activity(
     @field:ManyToOne(fetch = FetchType.LAZY)
     @field:JoinColumn(name = "itinerary_id", nullable = false)
     val itinerary: Itinerary,
+    @field:OneToMany(fetch = FetchType.LAZY, cascade = [CascadeType.ALL], orphanRemoval = true)
+    @field:JoinColumn(name = "activity_id", nullable = false)
+    val expenses: List<Expense>,
 ) {
     @field:Id
     val id: String = UUID.randomUUID().toString()

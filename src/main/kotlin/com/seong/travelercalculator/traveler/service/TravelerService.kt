@@ -24,4 +24,6 @@ class TravelerService(
         )
         return travelerRepository.save(traveler)
     }
+
+    fun findAllByTripId(tripId: String) = travelerRepository.findAllByTripId(tripId)
 }

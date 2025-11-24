@@ -50,3 +50,4 @@ Base package: `com.seong.travelercalculator`
 The all-open plugin is configured for JPA entity classes (`@Entity`, `@MappedSuperclass`, `@Embeddable`) to allow proxy generation.
 
 Compiler flags: `-Xjsr305=strict` for null-safety interop with Java.
+- 테스트 작성시에는 항상 kotest를 이용해줘.
