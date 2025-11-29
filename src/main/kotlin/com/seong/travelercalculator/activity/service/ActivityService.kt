@@ -7,6 +7,7 @@ import com.seong.travelercalculator.activity.service.dto.CreateActivityRequest
 import com.seong.travelercalculator.traveler.domain.Traveler
 import com.seong.travelercalculator.traveler.service.TravelerService
 import com.seong.travelercalculator.trip.service.TripService
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -46,5 +47,10 @@ class ActivityService(
                     traveler = traveler,
                 )
             }
+    }
+
+    fun getActivityById(activityId: String): Activity {
+        return activityRepository.findByIdOrNull(activityId)
+            ?: throw NoSuchElementException("존재하지 않는 활동입니다.")
     }
 }

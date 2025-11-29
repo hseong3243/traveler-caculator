@@ -14,7 +14,7 @@ import java.util.UUID
 @Entity
 class Expense(
     amount: Int = 0,
-    @field:ManyToOne(fetch = FetchType.LAZY)
+    @field:ManyToOne(fetch = FetchType.EAGER)
     @field:JoinColumn(name = "traveler_id", nullable = false)
     val traveler: Traveler,
 ) {
