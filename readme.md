@@ -29,3 +29,55 @@
 ### 여행(Trip)
 
 ### 활동(Activity)
+
+## 프로젝트 구조
+
+```
+traveler-calculator/
+├── src/                    # 백엔드 (Spring Boot + Kotlin)
+│   └── main/kotlin/...
+├── frontend/               # 프론트엔드 (React + TypeScript + Vite)
+│   ├── src/
+│   │   ├── api/           # API 통신 설정 및 함수
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   └── package.json
+├── build.gradle.kts
+└── README.md
+```
+
+## 실행 방법
+
+### 백엔드 실행
+
+```bash
+./gradlew bootRun
+```
+
+백엔드는 `http://localhost:8080`에서 실행됩니다.
+
+### 프론트엔드 실행
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+프론트엔드는 `http://localhost:5173`에서 실행됩니다.
+
+## API 엔드포인트
+
+### 여행 (Trip)
+- `POST /api/v1/trips` - 여행 생성
+- `GET /api/v1/trips/{id}` - 여행 조회
+
+### 여행자 (Traveler)
+- `POST /api/v1/travelers` - 여행자 생성
+- `GET /api/v1/travelers?tripId={tripId}` - 여행자 목록 조회
+- `PATCH /api/v1/travelers/{id}` - 여행자 수정
+
+### 활동 (Activity)
+- `POST /api/v1/activities` - 활동 생성
+- `GET /api/v1/activities/{id}` - 활동 조회
+- `PATCH /api/v1/activities/{id}` - 활동 수정

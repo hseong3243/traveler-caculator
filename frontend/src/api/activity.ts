@@ -1,0 +1,30 @@
+import axiosInstance from './axios';
+import type {
+  ApiResponse,
+  Activity,
+  CreateActivityRequest,
+  UpdateActivityRequest
+} from './types';
+
+/**
+ * 활동을 생성합니다.
+ */
+export const createActivity = async (request: CreateActivityRequest): Promise<Activity> => {
+  const response = await axiosInstance.post<ApiResponse<Activity>>('/api/v1/activities', request);
+  return response.data.data;
+};
+
+/**
+ * 활동을 조회합니다.
+ */
+export const getActivity = async (activityId: string): Promise<Activity> => {
+  const response = await axiosInstance.get<ApiResponse<Activity>>(`/api/v1/activities/${activityId}`);
+  return response.data.data;
+};
+
+/**
+ * 활동을 수정합니다.
+ */
+export const updateActivity = async (activityId: string, request: UpdateActivityRequest): Promise<void> => {
+  await axiosInstance.patch(`/api/v1/activities/${activityId}`, request);
+};

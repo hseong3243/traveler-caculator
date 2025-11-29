@@ -3,7 +3,10 @@
     "allow": [
       "Bash(tree:*)",
       "Bash(cat:*)",
-      "Bash(git -C /Users/hseong/Documents/projects/traveler-calculator log --oneline -10)"
+      "Bash(git -C /Users/hseong/Documents/projects/traveler-calculator log --oneline -10)",
+      "Bash(npm create:*)",
+      "Bash(npm install)",
+      "Bash(npm install:*)"
     ],
     "deny": [],
     "ask": []
