@@ -13,6 +13,9 @@
   --color-button-bg: #000000;
   --color-button-text: #ffffff;
   --color-button-hover: #333333;
+  --color-input-bg: #f8f8f8;
+  --color-highlight: #000000;
+  --color-highlight-light: #f0f0f0;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -53,4 +56,100 @@ button {
 
 button:active {
   transform: scale(0.98);
+}
+
+/* 공통 페이지 레이아웃 */
+.page-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 0.5rem;
+}
+
+.page-description {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.page-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+}
+
+/* 공통 버튼 스타일 */
+.button-primary {
+  background-color: var(--color-button-bg);
+  color: var(--color-button-text);
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  width: 100%;
+}
+
+.button-primary:hover {
+  background-color: var(--color-button-hover);
+}
+
+.button-primary:disabled {
+  background-color: var(--color-border);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.button-secondary {
+  background-color: transparent;
+  color: var(--color-text);
+  padding: 1rem 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  width: 100%;
+}
+
+.button-secondary:hover {
+  background-color: var(--color-input-bg);
+}
+
+/* 공통 입력 필드 스타일 */
+.input-field {
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  background-color: var(--color-input-bg);
+  transition: border-color 0.2s ease;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--color-text);
+}
+
+.input-field::placeholder {
+  color: var(--color-text-secondary);
 }

@@ -1,0 +1,63 @@
+.landing-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rem 1.5rem;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.landing-header {
+  padding-top: 2rem;
+}
+
+.app-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+
+.landing-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
+.create-trip-button {
+  background-color: var(--color-button-bg);
+  color: var(--color-button-text);
+  padding: 1rem 2.5rem;
+  border-radius: 12px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  width: 100%;
+  max-width: 320px;
+}
+
+.create-trip-button:hover {
+  background-color: var(--color-button-hover);
+}
+
+.create-trip-button:active {
+  transform: scale(0.98);
+}
+
+/* 모바일 최적화 */
+@media (max-width: 480px) {
+  .landing-page {
+    padding: 1.5rem 1rem;
+  }
+
+  .app-title {
+    font-size: 1.25rem;
+  }
+
+  .create-trip-button {
+    font-size: 1rem;
+    padding: 0.875rem 2rem;
+  }
+}

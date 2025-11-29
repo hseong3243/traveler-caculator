@@ -1,0 +1,14 @@
+.trip-name-content {
+  justify-content: center;
+}
+
+.trip-name-input {
+  font-size: 1.125rem;
+}
+
+/* 모바일 최적화 */
+@media (max-width: 480px) {
+  .trip-name-input {
+    font-size: 1rem;
+  }
+}

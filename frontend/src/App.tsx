@@ -1,28 +1,13 @@
-import './App.css'
+import { Routes, Route } from 'react-router-dom';
+import LandingPage from './pages/LandingPage';
+import CreateTripPage from './pages/CreateTripPage';
 
 function App() {
-  const handleCreateTrip = () => {
-    console.log('여행 생성하기 클릭');
-    // TODO: 여행 생성 페이지로 이동
-  };
-
   return (
-    <div className="landing-page">
-      <header className="landing-header">
-        <h1 className="app-title">여행자의 계산기</h1>
-      </header>
-
-      <main className="landing-content">
-        <button
-          className="create-trip-button"
-          onClick={handleCreateTrip}
-        >
-          여행 생성하기
-        </button>
-      </main>
-
-      <footer />
-    </div>
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/create-trip" element={<CreateTripPage />} />
+    </Routes>
   );
 }
 
