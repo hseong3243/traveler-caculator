@@ -4,6 +4,7 @@ import com.seong.travelercalculator.activity.domain.Activity
 import com.seong.travelercalculator.activity.domain.ActivityRepository
 import com.seong.travelercalculator.activity.domain.Expense
 import com.seong.travelercalculator.activity.service.dto.CreateActivityRequest
+import com.seong.travelercalculator.activity.service.dto.UpdateActivityRequest
 import com.seong.travelercalculator.traveler.domain.Traveler
 import com.seong.travelercalculator.traveler.service.TravelerService
 import com.seong.travelercalculator.trip.service.TripService
@@ -52,5 +53,16 @@ class ActivityService(
     fun getActivityById(activityId: String): Activity {
         return activityRepository.findByIdOrNull(activityId)
             ?: throw NoSuchElementException("존재하지 않는 활동입니다.")
+    }
+
+    /**
+     * 활동을 수정한다.
+     */
+    fun updateActivity(request: UpdateActivityRequest) {
+        val activity = getActivityById(request.activityId)
+
+        request.expenses.forEach {
+            activity.changeExpenseAmount(it.expenseId, it.amount)
+        }
     }
 }

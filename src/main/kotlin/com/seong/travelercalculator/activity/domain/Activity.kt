@@ -12,6 +12,7 @@ import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.LastModifiedDate
 import java.time.ZonedDateTime
 import java.util.*
+import kotlin.NoSuchElementException
 
 /**
  * 활동
@@ -35,4 +36,12 @@ class Activity(
 
     @field:LastModifiedDate
     var updatedDate: ZonedDateTime = ZonedDateTime.now()
+
+    /**
+     * 지출의 금액을 수정한다.
+     */
+    fun changeExpenseAmount(expenseId: String, amount: Int) {
+        expenses.firstOrNull { it.id == expenseId }?.changeAmount(amount)
+            ?: throw NoSuchElementException("존재하지 않는 지출입니다.")
+    }
 }
