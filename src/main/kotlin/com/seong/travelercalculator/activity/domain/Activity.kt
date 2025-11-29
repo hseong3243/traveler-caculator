@@ -22,6 +22,7 @@ class Activity(
     @field:ManyToOne(fetch = FetchType.LAZY)
     @field:JoinColumn(name = "trip_id", nullable = false)
     val trip: Trip,
+    val activityData: ZonedDateTime,
     @field:OneToMany(fetch = FetchType.LAZY, cascade = [CascadeType.ALL], orphanRemoval = true)
     @field:JoinColumn(name = "activity_id", nullable = false)
     val expenses: List<Expense>,

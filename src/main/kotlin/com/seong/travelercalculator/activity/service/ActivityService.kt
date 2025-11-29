@@ -28,6 +28,7 @@ class ActivityService(
         val activity = Activity(
             name = request.name,
             trip = trip,
+            activityData = request.activityDate,
             expenses = distributeAmount(request.amount, travelers),
         )
         return activityRepository.save(activity)
