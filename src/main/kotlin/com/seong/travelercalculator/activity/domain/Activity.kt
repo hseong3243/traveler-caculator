@@ -1,6 +1,6 @@
 package com.seong.travelercalculator.activity.domain
 
-import com.seong.travelercalculator.itinerary.domain.Itinerary
+import com.seong.travelercalculator.trip.domain.Trip
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
@@ -20,8 +20,8 @@ import java.util.*
 class Activity(
     val name: String,
     @field:ManyToOne(fetch = FetchType.LAZY)
-    @field:JoinColumn(name = "itinerary_id", nullable = false)
-    val itinerary: Itinerary,
+    @field:JoinColumn(name = "trip_id", nullable = false)
+    val trip: Trip,
     @field:OneToMany(fetch = FetchType.LAZY, cascade = [CascadeType.ALL], orphanRemoval = true)
     @field:JoinColumn(name = "activity_id", nullable = false)
     val expenses: List<Expense>,

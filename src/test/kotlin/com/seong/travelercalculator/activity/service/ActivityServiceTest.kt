@@ -1,10 +1,10 @@
 package com.seong.travelercalculator.activity.service
 
 import com.seong.travelercalculator.activity.domain.ActivityRepository
-import com.seong.travelercalculator.itinerary.service.ItineraryService
 import com.seong.travelercalculator.traveler.domain.Traveler
 import com.seong.travelercalculator.traveler.service.TravelerService
 import com.seong.travelercalculator.trip.domain.Trip
+import com.seong.travelercalculator.trip.service.TripService
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
@@ -17,7 +17,7 @@ class ActivityServiceTest : FunSpec({
 
     val activityService = ActivityService(
         activityRepository = mockk<ActivityRepository>(),
-        itineraryService = mockk<ItineraryService>(),
+        tripService = mockk<TripService>(),
         travelerService = mockk<TravelerService>(),
     )
 

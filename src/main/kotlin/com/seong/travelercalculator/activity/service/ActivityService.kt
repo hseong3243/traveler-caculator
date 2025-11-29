@@ -4,9 +4,9 @@ import com.seong.travelercalculator.activity.domain.Activity
 import com.seong.travelercalculator.activity.domain.ActivityRepository
 import com.seong.travelercalculator.activity.domain.Expense
 import com.seong.travelercalculator.activity.service.dto.CreateActivityRequest
-import com.seong.travelercalculator.itinerary.service.ItineraryService
 import com.seong.travelercalculator.traveler.domain.Traveler
 import com.seong.travelercalculator.traveler.service.TravelerService
+import com.seong.travelercalculator.trip.service.TripService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -14,20 +14,20 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional
 class ActivityService(
     private val activityRepository: ActivityRepository,
-    private val itineraryService: ItineraryService,
     private val travelerService: TravelerService,
+    private val tripService: TripService,
 ) {
     /**
-     * 여정에 활동을 추가한다.
+     * 여행에 활동을 추가한다.
      * 입력으로 들어온 amount 가 0보다 큰 경우 여행자에게 균등하게 분배한다.
      */
     fun addActivityToItinerary(request: CreateActivityRequest): Activity {
-        val itinerary = itineraryService.getById(request.itineraryId)
-        val travelers = travelerService.findAllByTripId(itinerary.trip.id)
+        val trip = tripService.getById(request.tripId)
+        val travelers = travelerService.findAllByTripId(request.tripId)
 
         val activity = Activity(
             name = request.name,
-            itinerary = itinerary,
+            trip = trip,
             expenses = distributeAmount(request.amount, travelers),
         )
         return activityRepository.save(activity)
