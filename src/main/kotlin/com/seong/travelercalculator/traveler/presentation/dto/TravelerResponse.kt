@@ -15,12 +15,10 @@ data class TravelerResponse(
     val budget: Int,
 ) {
     companion object {
-        fun from(traveler: Traveler): TravelerResponse {
-            return TravelerResponse(
-                id = traveler.id,
-                name = traveler.name,
-                budget = traveler.budget,
-            )
-        }
+        fun from(traveler: Traveler) = TravelerResponse(
+            id = traveler.id,
+            name = traveler.name,
+            budget = traveler.budget,
+        )
     }
 }

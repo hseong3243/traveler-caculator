@@ -31,4 +31,17 @@ class Traveler(
 
     @field:LastModifiedDate
     var updatedAt: ZonedDateTime = ZonedDateTime.now()
+
+    /**
+     * 예산을 수정한다.
+     * 예산은 0보다 작을 수 없다.
+     *
+     * @param budget 변경할 예산
+     */
+    fun changeBudget(budget: Int) {
+        if (budget < 0) {
+            throw IllegalArgumentException("여행자의 예산은 0보다 작을 수 없습니다.")
+        }
+        this.budget = budget
+    }
 }
