@@ -1,8 +1,10 @@
 package com.seong.travelercalculator.activity.presentation
 
 import com.seong.travelercalculator.activity.presentation.dto.ActivityResponse
+import com.seong.travelercalculator.activity.presentation.dto.UpdateActivityRequest
 import com.seong.travelercalculator.activity.service.ActivityService
 import com.seong.travelercalculator.activity.service.dto.CreateActivityRequest
+import com.seong.travelercalculator.activity.service.dto.UpdateActivityCommand
 import com.seong.travelercalculator.common.presentation.ApiResponse
 import org.springframework.web.bind.annotation.*
 
@@ -27,6 +29,27 @@ class ActivityController(
     fun getActivity(@PathVariable("id") activityId: String): ApiResponse<ActivityResponse> {
         return ApiResponse(
             data = ActivityResponse.from(activityService.getActivityById(activityId))
+        )
+    }
+
+    /**
+     * 활동을 수정한다.
+     */
+    @PatchMapping("/api/v1/activities/{id}")
+    fun updateActivity(
+        @PathVariable("id") activityId: String,
+        @RequestBody request: UpdateActivityRequest
+    ) {
+        activityService.updateActivity(
+            UpdateActivityCommand(
+                activityId = activityId,
+                expenses = request.expenses.map {
+                    UpdateActivityCommand.UpdateExpenseCommand(
+                        it.expenseId,
+                        it.amount
+                    )
+                },
+            )
         )
     }
 }

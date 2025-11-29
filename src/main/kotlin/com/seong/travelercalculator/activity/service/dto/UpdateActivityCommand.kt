@@ -1,11 +1,11 @@
 package com.seong.travelercalculator.activity.service.dto
 
-class UpdateActivityRequest(
+class UpdateActivityCommand(
     val activityId: String,
-    val expenses: List<UpdateExpenseRequest>,
+    val expenses: List<UpdateExpenseCommand>,
 ) {
 
-    data class UpdateExpenseRequest(
+    data class UpdateExpenseCommand(
         val expenseId: String,
         val amount: Int,
     )
