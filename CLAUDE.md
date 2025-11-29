@@ -84,3 +84,5 @@ class MyServiceTest : FunSpec({
 - Use MockK for mocking dependencies
 - Use Kotest matchers (e.g., `shouldBe`, `shouldHaveSize`, `shouldBeGreaterThanOrEqual`)
 - Organize tests with `context` for grouping related scenarios
+- 프론트엔드 스타일 요구사항은 다음과 같아.  1. 애플리케이션은 주로 모바일 환경에서 동작할거야 2.검은색과 흰색을 주로 사용했으면 좋겠어 3.이외의 스타일은 대중적인 스타일로 네가 결정하면 돼 4.페이지의 요소는 최소한으로 구성하며 직관적이어야 해
+- 프론트엔드의 스타일은 @frontend/src/index.css 를 베이스로 해주고 새로운 공통 스타일을 정의할 때도 해당 파일을 갱신하도록 해.
