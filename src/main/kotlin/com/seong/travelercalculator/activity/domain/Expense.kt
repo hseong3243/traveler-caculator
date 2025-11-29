@@ -22,4 +22,16 @@ class Expense(
     val id: String = UUID.randomUUID().toString()
     var amount: Int = amount
         internal set
+
+    /**
+     * 지출의 금액을 변경한다.
+     *
+     * @param amount 변경할 금액
+     */
+    fun changeAmount(amount: Int) {
+        if (amount < 0) {
+            throw IllegalArgumentException("변경할 지출의 금액은 0보다 작을 수 없습니다.")
+        }
+        this.amount = amount
+    }
 }

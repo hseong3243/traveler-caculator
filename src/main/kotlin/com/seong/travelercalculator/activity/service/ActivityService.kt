@@ -13,9 +13,9 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 @Transactional
 class ActivityService(
-    val activityRepository: ActivityRepository,
-    val itineraryService: ItineraryService,
-    val travelerService: TravelerService,
+    private val activityRepository: ActivityRepository,
+    private val itineraryService: ItineraryService,
+    private val travelerService: TravelerService,
 ) {
     /**
      * 여정에 활동을 추가한다.
