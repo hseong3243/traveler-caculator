@@ -6,7 +6,7 @@ package com.seong.travelercalculator.traveler.service.dto
  * @param travelerId 여행자 식별자
  * @param budget 변경할 예산
  */
-data class UpdateTravelerRequest(
+data class UpdateTravelerCommand(
     val travelerId: String,
     val budget: Int,
 )

@@ -3,10 +3,13 @@ package com.seong.travelercalculator.traveler.presentation
 import com.seong.travelercalculator.common.presentation.ApiResponse
 import com.seong.travelercalculator.traveler.presentation.dto.SearchTravelerRequest
 import com.seong.travelercalculator.traveler.presentation.dto.TravelerResponse
+import com.seong.travelercalculator.traveler.presentation.dto.UpdateTravelerRequest
 import com.seong.travelercalculator.traveler.service.TravelerService
 import com.seong.travelercalculator.traveler.service.dto.CreateTravelerRequest
+import com.seong.travelercalculator.traveler.service.dto.UpdateTravelerCommand
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
@@ -35,6 +38,22 @@ class TravelerController(
         return ApiResponse(
             data = travelerService.findAllByTripId(request.tripId)
                 .map { TravelerResponse.from(it) }
+        )
+    }
+
+    /**
+     * 여행자를 수정한다.
+     */
+    @PatchMapping("/api/v1/travelers/{id}")
+    fun updateTraveler(
+        @PathVariable("id") travelerId: String,
+        @RequestBody request: UpdateTravelerRequest
+    ) {
+        travelerService.updateTraveler(
+            UpdateTravelerCommand(
+                travelerId = travelerId,
+                budget = request.budget,
+            )
         )
     }
 }
