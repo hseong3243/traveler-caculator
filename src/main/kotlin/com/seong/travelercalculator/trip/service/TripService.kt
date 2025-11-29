@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 @Transactional
 class TripService(
-    val tripRepository: TripRepository,
+    private val tripRepository: TripRepository,
 ) {
     /**
      * 여행을 생성한다.
