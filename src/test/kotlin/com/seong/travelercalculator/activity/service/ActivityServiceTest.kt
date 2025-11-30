@@ -2,7 +2,7 @@ package com.seong.travelercalculator.activity.service
 
 import com.seong.travelercalculator.activity.domain.ActivityRepository
 import com.seong.travelercalculator.traveler.domain.Traveler
-import com.seong.travelercalculator.traveler.service.TravelerService
+import com.seong.travelercalculator.traveler.service.TravelerCommandService
 import com.seong.travelercalculator.trip.domain.Trip
 import com.seong.travelercalculator.trip.service.TripService
 import io.kotest.core.spec.style.FunSpec
@@ -15,10 +15,10 @@ import java.time.ZonedDateTime
 
 class ActivityServiceTest : FunSpec({
 
-    val activityService = ActivityService(
+    val activityCommandService = ActivityCommandService(
         activityRepository = mockk<ActivityRepository>(),
         tripService = mockk<TripService>(),
-        travelerService = mockk<TravelerService>(),
+        travelerService = mockk<TravelerCommandService>(),
     )
 
     fun createTravelers(count: Int): List<Traveler> {
@@ -37,7 +37,7 @@ class ActivityServiceTest : FunSpec({
             val travelers = createTravelers(4)
             val amount = 100
 
-            val expenses = activityService.distributeAmount(amount, travelers)
+            val expenses = activityCommandService.distributeAmount(amount, travelers)
 
             expenses shouldHaveSize 4
             expenses.forEach { it.amount shouldBe 25 }
@@ -48,7 +48,7 @@ class ActivityServiceTest : FunSpec({
             val travelers = createTravelers(4)
             val amount = 5
 
-            val expenses = activityService.distributeAmount(amount, travelers)
+            val expenses = activityCommandService.distributeAmount(amount, travelers)
 
             expenses shouldHaveSize 4
             expenses.sumOf { it.amount } shouldBe amount
@@ -62,7 +62,7 @@ class ActivityServiceTest : FunSpec({
             val travelers = createTravelers(3)
             val amount = 10
 
-            val expenses = activityService.distributeAmount(amount, travelers)
+            val expenses = activityCommandService.distributeAmount(amount, travelers)
 
             expenses shouldHaveSize 3
             expenses.sumOf { it.amount } shouldBe amount
@@ -76,7 +76,7 @@ class ActivityServiceTest : FunSpec({
             val travelers = createTravelers(7)
             val amount = 100
 
-            val expenses = activityService.distributeAmount(amount, travelers)
+            val expenses = activityCommandService.distributeAmount(amount, travelers)
 
             val baseAmount = amount / travelers.size  // 14
             expenses.forEach { expense ->
@@ -90,7 +90,7 @@ class ActivityServiceTest : FunSpec({
             val travelers = createTravelers(1)
             val amount = 77
 
-            val expenses = activityService.distributeAmount(amount, travelers)
+            val expenses = activityCommandService.distributeAmount(amount, travelers)
 
             expenses shouldHaveSize 1
             expenses.first().amount shouldBe 77
@@ -100,7 +100,7 @@ class ActivityServiceTest : FunSpec({
             val travelers = createTravelers(3)
             val amount = 0
 
-            val expenses = activityService.distributeAmount(amount, travelers)
+            val expenses = activityCommandService.distributeAmount(amount, travelers)
 
             expenses shouldHaveSize 3
             expenses.forEach { it.amount shouldBe 0 }

@@ -2,7 +2,8 @@ package com.seong.travelercalculator.activity.presentation
 
 import com.seong.travelercalculator.activity.presentation.dto.ActivityResponse
 import com.seong.travelercalculator.activity.presentation.dto.UpdateActivityRequest
-import com.seong.travelercalculator.activity.service.ActivityService
+import com.seong.travelercalculator.activity.service.ActivityCommandService
+import com.seong.travelercalculator.activity.service.ActivityQueryService
 import com.seong.travelercalculator.activity.service.dto.CreateActivityRequest
 import com.seong.travelercalculator.activity.service.dto.SearchActivityRequest
 import com.seong.travelercalculator.activity.service.dto.UpdateActivityCommand
@@ -11,7 +12,8 @@ import org.springframework.web.bind.annotation.*
 
 @RestController
 class ActivityController(
-    private val activityService: ActivityService,
+    private val activityQueryService: ActivityQueryService,
+    private val activityCommandService: ActivityCommandService,
 ) {
     /**
      * 활동을 생성한다.
@@ -19,7 +21,7 @@ class ActivityController(
     @PostMapping("/api/v1/activities")
     fun createActivity(@RequestBody request: CreateActivityRequest): ApiResponse<ActivityResponse> {
         return ApiResponse(
-            data = ActivityResponse.from(activityService.addActivityToItinerary(request)),
+            data = ActivityResponse.from(activityCommandService.addActivityToItinerary(request)),
         )
     }
 
@@ -29,7 +31,7 @@ class ActivityController(
     @GetMapping("/api/v1/activities/{id}")
     fun getActivity(@PathVariable("id") activityId: String): ApiResponse<ActivityResponse> {
         return ApiResponse(
-            data = ActivityResponse.from(activityService.getActivityById(activityId))
+            data = ActivityResponse.from(activityQueryService.getActivityById(activityId))
         )
     }
 
@@ -39,7 +41,7 @@ class ActivityController(
     @GetMapping("/api/v1/activities")
     fun searchActivities(request: SearchActivityRequest): ApiResponse<List<ActivityResponse>> {
         return ApiResponse(
-            data = activityService.findAll(request).map { ActivityResponse.from(it) }
+            data = activityQueryService.findAll(request).map { ActivityResponse.from(it) }
         )
     }
 
@@ -51,7 +53,7 @@ class ActivityController(
         @PathVariable("id") activityId: String,
         @RequestBody request: UpdateActivityRequest
     ) {
-        activityService.updateActivity(
+        activityCommandService.updateActivity(
             UpdateActivityCommand(
                 activityId = activityId,
                 expenses = request.expenses.map {

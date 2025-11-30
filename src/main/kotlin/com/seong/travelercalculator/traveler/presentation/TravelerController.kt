@@ -4,7 +4,8 @@ import com.seong.travelercalculator.common.presentation.ApiResponse
 import com.seong.travelercalculator.traveler.presentation.dto.SearchTravelerRequest
 import com.seong.travelercalculator.traveler.presentation.dto.TravelerResponse
 import com.seong.travelercalculator.traveler.presentation.dto.UpdateTravelerRequest
-import com.seong.travelercalculator.traveler.service.TravelerService
+import com.seong.travelercalculator.traveler.service.TravelerCommandService
+import com.seong.travelercalculator.traveler.service.TravelerQueryService
 import com.seong.travelercalculator.traveler.service.dto.CreateTravelerRequest
 import com.seong.travelercalculator.traveler.service.dto.UpdateTravelerCommand
 import org.springframework.web.bind.annotation.GetMapping
@@ -16,7 +17,8 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 class TravelerController(
-    private val travelerService: TravelerService,
+    private val travelerQueryService: TravelerQueryService,
+    private val travelerCommandService: TravelerCommandService,
 ) {
     /**
      * 여행자를 생성한다.
@@ -26,7 +28,7 @@ class TravelerController(
     @PostMapping("/api/v1/travelers")
     fun createTraveler(@RequestBody request: CreateTravelerRequest): ApiResponse<TravelerResponse> {
         return ApiResponse(
-            data = TravelerResponse.from(travelerService.addTravelerToTrip(request))
+            data = TravelerResponse.from(travelerCommandService.addTravelerToTrip(request))
         )
     }
 
@@ -36,7 +38,7 @@ class TravelerController(
     @GetMapping("/api/v1/travelers")
     fun searchTravelers(request: SearchTravelerRequest): ApiResponse<List<TravelerResponse>> {
         return ApiResponse(
-            data = travelerService.findAllByTripId(request.tripId)
+            data = travelerQueryService.findAllByTripId(request.tripId)
                 .map { TravelerResponse.from(it) }
         )
     }
@@ -49,7 +51,7 @@ class TravelerController(
         @PathVariable("id") travelerId: String,
         @RequestBody request: UpdateTravelerRequest
     ) {
-        travelerService.updateTraveler(
+        travelerCommandService.updateTraveler(
             UpdateTravelerCommand(
                 travelerId = travelerId,
                 budget = request.budget,

@@ -4,21 +4,20 @@ import com.seong.travelercalculator.activity.domain.Activity
 import com.seong.travelercalculator.activity.domain.ActivityRepository
 import com.seong.travelercalculator.activity.domain.Expense
 import com.seong.travelercalculator.activity.service.dto.CreateActivityRequest
-import com.seong.travelercalculator.activity.service.dto.SearchActivityRequest
 import com.seong.travelercalculator.activity.service.dto.UpdateActivityCommand
 import com.seong.travelercalculator.traveler.domain.Traveler
-import com.seong.travelercalculator.traveler.service.TravelerService
+import com.seong.travelercalculator.traveler.service.TravelerQueryService
 import com.seong.travelercalculator.trip.service.TripService
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 @Transactional
-class ActivityService(
+class ActivityCommandService(
     private val activityRepository: ActivityRepository,
-    private val travelerService: TravelerService,
+    private val activityQueryService: ActivityQueryService,
     private val tripService: TripService,
+    private val travelerQueryService: TravelerQueryService,
 ) {
     /**
      * 여행에 활동을 추가한다.
@@ -26,7 +25,7 @@ class ActivityService(
      */
     fun addActivityToItinerary(request: CreateActivityRequest): Activity {
         val trip = tripService.getById(request.tripId)
-        val travelers = travelerService.findAllByTripId(request.tripId)
+        val travelers = travelerQueryService.findAllByTripId(request.tripId)
 
         val activity = Activity(
             name = request.name,
@@ -52,23 +51,11 @@ class ActivityService(
             }
     }
 
-    fun getActivityById(activityId: String): Activity {
-        return activityRepository.findByIdOrNull(activityId)
-            ?: throw NoSuchElementException("존재하지 않는 활동입니다.")
-    }
-
-    fun findAll(request: SearchActivityRequest): List<Activity> {
-        request.activityDate?.let {
-            return activityRepository.findAllByTripIdAndActivityDate(request.tripId, request.activityDate)
-        }
-        return activityRepository.findAllByTripId(request.tripId)
-    }
-
     /**
      * 활동을 수정한다.
      */
     fun updateActivity(request: UpdateActivityCommand) {
-        val activity = getActivityById(request.activityId)
+        val activity = activityQueryService.getActivityById(request.activityId)
 
         activity.changeExpensesAmount(request.expenses.map {
             it.expenseId to it.amount
