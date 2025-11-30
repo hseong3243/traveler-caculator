@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import DateList from '../components/DateList';
-import { getTrip, searchTravelers, createTraveler, updateTraveler, createActivity, searchActivities, updateActivity } from '../api';
+import { getTrip, searchTravelers, createTraveler, updateTraveler, createActivity, searchActivities, updateActivity, deleteActivity } from '../api';
 import './TripDetailPage.css';
 
 interface Traveler {
@@ -203,6 +203,32 @@ function TripDetailPage() {
     } catch (error) {
       console.error('활동 수정 실패:', error);
       alert('활동 수정에 실패했습니다. 다시 시도해주세요.');
+    }
+  };
+
+  const handleDeleteActivity = async (activity: Activity) => {
+    if (!tripId) return;
+
+    // 삭제 확인
+    const confirmed = window.confirm(`"${activity.name}" 활동을 삭제하시겠습니까?`);
+    if (!confirmed) return;
+
+    try {
+      // 활동 삭제 API 호출
+      await deleteActivity(activity.id);
+
+      // 활동 목록 다시 조회
+      const updatedActivities = await searchActivities({ tripId });
+      setActivities(updatedActivities);
+
+      // 수정 모드였다면 종료
+      if (editingActivityId === activity.id) {
+        setEditingActivityId(null);
+        setEditingExpenses({});
+      }
+    } catch (error) {
+      console.error('활동 삭제 실패:', error);
+      alert('활동 삭제에 실패했습니다. 다시 시도해주세요.');
     }
   };
 
@@ -454,20 +480,34 @@ function TripDetailPage() {
 
                         return (
                           <div key={activity.id} className="activity-item">
-                            <div
-                              className="activity-header"
-                              onClick={() => !isEditing && handleActivityClick(activity)}
-                              style={{ cursor: isEditing ? 'default' : 'pointer' }}
-                            >
-                              <div className="activity-name">{activity.name}</div>
-                              <div className={`activity-total ${hasError ? 'error' : ''}`}>
-                                {(activity.amount ?? 0).toLocaleString()}원
-                                {hasError && (
-                                  <span className="difference-indicator">
-                                    ({difference > 0 ? '+' : ''}{difference.toLocaleString()})
-                                  </span>
-                                )}
+                            <div className="activity-header-wrapper">
+                              <div
+                                className="activity-header"
+                                onClick={() => !isEditing && handleActivityClick(activity)}
+                                style={{ cursor: isEditing ? 'default' : 'pointer' }}
+                              >
+                                <div className="activity-name">{activity.name}</div>
+                                <div className={`activity-total ${hasError ? 'error' : ''}`}>
+                                  {(activity.amount ?? 0).toLocaleString()}원
+                                  {hasError && (
+                                    <span className="difference-indicator">
+                                      ({difference > 0 ? '+' : ''}{difference.toLocaleString()})
+                                    </span>
+                                  )}
+                                </div>
                               </div>
+                              {!isEditing && (
+                                <button
+                                  className="delete-activity-button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteActivity(activity);
+                                  }}
+                                  title="활동 삭제"
+                                >
+                                  ×
+                                </button>
+                              )}
                             </div>
                             <div className="activity-expenses">
                               {activity.expenses.map((expense) => (

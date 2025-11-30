@@ -256,11 +256,42 @@
   gap: 0.75rem;
 }
 
+.activity-header-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .activity-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  flex: 1;
+}
+
+.delete-activity-button {
+  background-color: transparent;
+  color: #ef4444;
+  border: 1px solid #ef4444;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 300;
+  padding: 0;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.delete-activity-button:hover {
+  background-color: #ef4444;
+  color: white;
 }
 
 .activity-name {

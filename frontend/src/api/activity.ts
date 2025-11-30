@@ -37,3 +37,10 @@ export const searchActivities = async (params: SearchActivityRequest): Promise<A
 export const updateActivity = async (activityId: string, request: UpdateActivityRequest): Promise<void> => {
   await axiosInstance.patch(`/api/v1/activities/${activityId}`, request);
 };
+
+/**
+ * 활동을 삭제합니다.
+ */
+export const deleteActivity = async (activityId: string): Promise<void> => {
+  await axiosInstance.delete(`/api/v1/activities/${activityId}`);
+};
