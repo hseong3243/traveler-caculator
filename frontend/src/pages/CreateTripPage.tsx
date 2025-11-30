@@ -37,7 +37,6 @@ function CreateTripPage() {
     try {
       const trip = await createTrip({
         name: tripName.trim(),
-        password: null,
         startDate: dateRange.startDate.toISOString(),
         endDate: dateRange.endDate.toISOString(),
       });
