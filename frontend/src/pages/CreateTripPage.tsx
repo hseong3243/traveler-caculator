@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DateRangePicker from '../components/DateRangePicker';
 import { createTrip } from '../api';
 import './CreateTripPage.css';
@@ -11,6 +12,7 @@ interface DateRange {
 type Step = 'date' | 'name';
 
 function CreateTripPage() {
+  const navigate = useNavigate();
   const [step, setStep] = useState<Step>('date');
   const [dateRange, setDateRange] = useState<DateRange>({
     startDate: null,
@@ -41,8 +43,8 @@ function CreateTripPage() {
       });
 
       console.log('여행 생성 성공:', trip);
-      // TODO: 성공 시 다음 페이지로 이동
-      alert(`여행이 생성되었습니다!\n여행 ID: ${trip.id}\n이름: ${trip.name}`);
+      // 여행 조회 페이지로 이동
+      navigate(`/trips/${trip.id}`);
     } catch (error) {
       console.error('여행 생성 실패:', error);
       alert('여행 생성에 실패했습니다. 다시 시도해주세요.');
