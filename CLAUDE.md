@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Technology Stack
 
+### Backend
 - **Language:** Kotlin 2.2.21 (JVM 17)
 - **Framework:** Spring Boot 4.0.0
 - **Build:** Gradle 9.2.1 (Kotlin DSL)
@@ -15,26 +16,59 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **ORM:** Spring Data JPA
 - **Testing:** Kotest 6.0.0, MockK 1.14.2
 
-## Build Commands
+### Frontend
+- **Framework:** React 19.2.0 with TypeScript 5.9.3
+- **Build:** Vite 6.0.7
+- **Routing:** React Router DOM 7.9.6
+- **HTTP Client:** Axios 1.13.2
 
+## Development Commands
+
+### Backend
 ```bash
 ./gradlew build          # Build the project
 ./gradlew test           # Run all tests
-./gradlew bootRun        # Run the application
+./gradlew bootRun        # Run the application (port 8080)
 ./gradlew clean          # Clean build artifacts
 ./gradlew bootJar        # Create executable JAR
 ```
 
+### Frontend
+```bash
+cd frontend
+npm install              # Install dependencies
+npm run dev              # Run dev server (Vite)
+npm run build            # Build for production
+npm run lint             # Run ESLint
+npm run preview          # Preview production build
+```
+
 ## Architecture
 
-### Package Structure
+### Backend Package Structure
 Base package: `com.seong.travelercalculator`
 
-Organized by domain-driven design:
+Organized by domain-driven design with CQRS pattern:
 - `{domain}/domain` - Entity models and repositories
-- `{domain}/service` - Business logic and DTOs
+- `{domain}/service` - Business logic split into:
+  - `{Domain}CommandService` - Write operations (create, update, delete)
+  - `{Domain}QueryService` - Read operations (queries, lookups)
+  - `dto` - Service-layer DTOs for requests/commands
 - `{domain}/presentation` - Controllers and API DTOs
-- `common` - Shared components (e.g., ApiResponse)
+  - `dto` - API-layer DTOs for request/response
+- `common` - Shared components (e.g., ApiResponse, WebConfig)
+
+**CQRS Pattern:** Services are separated into Command (write) and Query (read) responsibilities. Commands may use Query services for lookups, but not vice versa.
+
+### Frontend Structure
+```
+frontend/src/
+├── components/     # Reusable UI components
+├── pages/          # Page-level components (routed)
+├── index.css       # Global styles (base for all styling)
+├── App.tsx         # App root with routing
+└── main.tsx        # Entry point
+```
 
 ### Domain Model
 
@@ -56,7 +90,7 @@ Organized by domain-driven design:
 - Activity expenses can be assigned per-traveler or split equally
 - Trips without password are publicly accessible via link
 - Budget and expense amounts must be >= 0 (validated in domain entities)
-- Expense distribution: when splitting equally, remainders are distributed one-by-one to ensure exact total match
+- Expense distribution: when splitting equally, remainders are distributed one-by-one to ensure exact total match (see `ActivityCommandService.distributeAmount`)
 
 ## Kotlin/JPA Configuration
 
@@ -84,5 +118,24 @@ class MyServiceTest : FunSpec({
 - Use MockK for mocking dependencies
 - Use Kotest matchers (e.g., `shouldBe`, `shouldHaveSize`, `shouldBeGreaterThanOrEqual`)
 - Organize tests with `context` for grouping related scenarios
-- 프론트엔드 스타일 요구사항은 다음과 같아.  1. 애플리케이션은 주로 모바일 환경에서 동작할거야 2.검은색과 흰색을 주로 사용했으면 좋겠어 3.이외의 스타일은 대중적인 스타일로 네가 결정하면 돼 4.페이지의 요소는 최소한으로 구성하며 직관적이어야 해
-- 프론트엔드의 스타일은 @frontend/src/index.css 를 베이스로 해주고 새로운 공통 스타일을 정의할 때도 해당 파일을 갱신하도록 해.
+
+## Frontend Styling Requirements
+
+**Design Principles:**
+1. Mobile-first design (primary target device)
+2. Black & white color scheme (see CSS variables in `index.css`)
+3. Minimal, intuitive UI elements
+4. All common styles defined in `frontend/src/index.css`
+
+**Base Styles:**
+- Use CSS custom properties from `:root` in `index.css` for colors
+- Common classes: `.page-container`, `.page-header`, `.page-title`, `.button-primary`, `.button-secondary`, `.input-field`
+- Always update `index.css` when defining new common styles
+
+**Key Variables:**
+```css
+--color-background: #ffffff
+--color-text: #000000
+--color-button-bg: #000000
+--color-input-bg: #f8f8f8
+```
