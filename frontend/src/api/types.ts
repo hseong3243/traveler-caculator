@@ -23,6 +23,7 @@ export interface Traveler {
   id: string;
   name: string;
   budget: number;
+  remainingBudget?: number;
 }
 
 export interface CreateTravelerRequest {

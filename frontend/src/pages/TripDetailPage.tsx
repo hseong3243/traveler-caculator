@@ -8,6 +8,7 @@ interface Traveler {
   id: string;
   name: string;
   budget: number;
+  remainingBudget?: number;
 }
 
 interface Activity {
@@ -248,6 +249,27 @@ function TripDetailPage() {
     return `${date.getMonth() + 1}월 ${date.getDate()}일`;
   };
 
+  // 특정 날짜의 총 지출 금액 계산
+  const calculateDailyTotal = (dateActivities: Activity[]) => {
+    return dateActivities.reduce((sum, activity) => sum + (activity.amount ?? 0), 0);
+  };
+
+  // 특정 날짜의 여행자별 지출 금액 계산
+  const calculateDailyTravelerExpenses = (dateActivities: Activity[]) => {
+    const travelerExpenses: { [travelerName: string]: number } = {};
+
+    dateActivities.forEach(activity => {
+      activity.expenses.forEach(expense => {
+        if (!travelerExpenses[expense.travelerName]) {
+          travelerExpenses[expense.travelerName] = 0;
+        }
+        travelerExpenses[expense.travelerName] += expense.amount;
+      });
+    });
+
+    return travelerExpenses;
+  };
+
   if (isLoading) {
     return (
       <div className="page-container">
@@ -338,9 +360,16 @@ function TripDetailPage() {
                     <div key={traveler.id} className="traveler-item">
                       <div className="traveler-info">
                         <span className="traveler-name">{traveler.name}</span>
-                        <span className="traveler-budget">
-                          {traveler.budget.toLocaleString()}원
-                        </span>
+                        <div className="traveler-budget-info">
+                          <span className="traveler-budget">
+                            예산: {traveler.budget.toLocaleString()}원
+                          </span>
+                          {traveler.remainingBudget !== undefined && (
+                            <span className="traveler-remaining">
+                              남은 예산: {traveler.remainingBudget.toLocaleString()}원
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))
@@ -395,12 +424,30 @@ function TripDetailPage() {
                 </p>
               ) : (
                 <div className="activities-list">
-                  {groupActivitiesByDate().map(([dateString, dateActivities]) => (
-                    <div key={dateString} className="activity-date-group">
-                      <h3 className="activity-date-header">
-                        {formatDateHeader(dateString)}
-                      </h3>
-                      {dateActivities.map((activity) => {
+                  {groupActivitiesByDate().map(([dateString, dateActivities]) => {
+                    const dailyTotal = calculateDailyTotal(dateActivities);
+                    const travelerExpenses = calculateDailyTravelerExpenses(dateActivities);
+
+                    return (
+                      <div key={dateString} className="activity-date-group">
+                        <div className="activity-date-header">
+                          <h3 className="activity-date-title">
+                            {formatDateHeader(dateString)}
+                          </h3>
+                          <div className="activity-date-summary">
+                            <div className="daily-total">
+                              총 지출: {dailyTotal.toLocaleString()}원
+                            </div>
+                            <div className="daily-traveler-expenses">
+                              {Object.entries(travelerExpenses).map(([travelerName, amount]) => (
+                                <span key={travelerName} className="traveler-expense-item">
+                                  {travelerName}: {amount.toLocaleString()}원
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                        {dateActivities.map((activity) => {
                         const isEditing = editingActivityId === activity.id;
                         const difference = getExpenseDifference(activity);
                         const hasError = isEditing && difference !== 0;
@@ -465,7 +512,8 @@ function TripDetailPage() {
                         );
                       })}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>

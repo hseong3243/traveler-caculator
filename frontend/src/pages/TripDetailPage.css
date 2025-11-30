@@ -163,8 +163,9 @@
 
 .traveler-info {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 1rem;
 }
 
 .traveler-name {
@@ -173,9 +174,22 @@
   color: var(--color-text);
 }
 
+.traveler-budget-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
 .traveler-budget {
   font-size: 0.875rem;
   color: var(--color-text-secondary);
+}
+
+.traveler-remaining {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-button-bg);
 }
 
 .activities-list {
@@ -191,10 +205,46 @@
 }
 
 .activity-date-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  background-color: var(--color-input-bg);
+  border-radius: 8px;
+}
+
+.activity-date-title {
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-text-secondary);
-  margin-bottom: 0.25rem;
+  margin: 0;
+}
+
+.activity-date-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.daily-total {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.daily-traveler-expenses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.traveler-expense-item {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  background-color: var(--color-background);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
 }
 
 .activity-item {
