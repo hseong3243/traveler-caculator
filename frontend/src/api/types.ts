@@ -49,6 +49,7 @@ export interface Activity {
   id: string;
   name: string;
   activityDate: string;
+  amount?: number;
   expenses: Expense[];
 }
 
@@ -66,4 +67,9 @@ export interface UpdateActivityRequest {
 export interface UpdateExpenseRequest {
   expenseId: string;
   amount: number;
+}
+
+export interface SearchActivityRequest {
+  tripId: string;
+  activityDate?: string;
 }

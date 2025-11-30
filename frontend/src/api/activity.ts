@@ -3,7 +3,8 @@ import type {
   ApiResponse,
   Activity,
   CreateActivityRequest,
-  UpdateActivityRequest
+  UpdateActivityRequest,
+  SearchActivityRequest
 } from './types';
 
 /**
@@ -19,6 +20,14 @@ export const createActivity = async (request: CreateActivityRequest): Promise<Ac
  */
 export const getActivity = async (activityId: string): Promise<Activity> => {
   const response = await axiosInstance.get<ApiResponse<Activity>>(`/api/v1/activities/${activityId}`);
+  return response.data.data;
+};
+
+/**
+ * 활동 목록을 조회합니다.
+ */
+export const searchActivities = async (params: SearchActivityRequest): Promise<Activity[]> => {
+  const response = await axiosInstance.get<ApiResponse<Activity[]>>('/api/v1/activities', { params });
   return response.data.data;
 };
 

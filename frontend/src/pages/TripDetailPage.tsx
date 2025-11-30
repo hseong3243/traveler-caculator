@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import DateList from '../components/DateList';
-import { getTrip, searchTravelers, createTraveler, updateTraveler } from '../api';
+import { getTrip, searchTravelers, createTraveler, updateTraveler, createActivity, searchActivities, updateActivity } from '../api';
 import './TripDetailPage.css';
 
 interface Traveler {
@@ -14,6 +14,7 @@ interface Activity {
   id: string;
   name: string;
   activityDate: string;
+  amount?: number;
   expenses: {
     id: string;
     amount: number;
@@ -38,6 +39,8 @@ function TripDetailPage() {
   const [showAddActivityForm, setShowAddActivityForm] = useState(false);
   const [newActivityName, setNewActivityName] = useState('');
   const [newActivityAmount, setNewActivityAmount] = useState('');
+  const [editingActivityId, setEditingActivityId] = useState<string | null>(null);
+  const [editingExpenses, setEditingExpenses] = useState<{ [expenseId: string]: number }>({});
   const [isLoading, setIsLoading] = useState(true);
 
   // 여행 정보 및 여행자 목록 가져오기
@@ -57,36 +60,9 @@ function TripDetailPage() {
         const travelerList = await searchTravelers({ tripId });
         setTravelers(travelerList);
 
-        // TODO: 활동 목록 조회 API 호출
-        // 임시 데이터
-        setActivities([
-          {
-            id: '1',
-            name: '아사쿠사 관광',
-            activityDate: new Date(trip.startDate).toISOString(),
-            expenses: [
-              { id: 'e1', amount: 30000, travelerName: '홍길동' },
-              { id: 'e2', amount: 30000, travelerName: '김철수' },
-            ],
-          },
-          {
-            id: '2',
-            name: '스카이트리',
-            activityDate: new Date(trip.startDate).toISOString(),
-            expenses: [
-              { id: 'e3', amount: 50000, travelerName: '홍길동' },
-            ],
-          },
-          {
-            id: '3',
-            name: '시부야 쇼핑',
-            activityDate: new Date(new Date(trip.startDate).getTime() + 24 * 60 * 60 * 1000).toISOString(),
-            expenses: [
-              { id: 'e4', amount: 100000, travelerName: '홍길동' },
-              { id: 'e5', amount: 80000, travelerName: '김철수' },
-            ],
-          },
-        ]);
+        // 활동 목록 조회
+        const activityList = await searchActivities({ tripId });
+        setActivities(activityList);
       } catch (error) {
         console.error('여행 정보 조회 실패:', error);
         alert('여행 정보를 불러오는데 실패했습니다.');
@@ -149,8 +125,8 @@ function TripDetailPage() {
     }
   };
 
-  const handleAddActivity = () => {
-    if (!selectedDate) return;
+  const handleAddActivity = async () => {
+    if (!selectedDate || !tripId) return;
 
     if (!newActivityName.trim()) {
       alert('활동 이름을 입력해주세요.');
@@ -163,18 +139,84 @@ function TripDetailPage() {
       return;
     }
 
-    // TODO: API 호출 구현 예정
-    console.log('활동 추가:', {
-      name: newActivityName.trim(),
-      amount,
-      activityDate: selectedDate.toISOString(),
-      tripId,
-    });
+    try {
+      // 활동 생성 API 호출
+      await createActivity({
+        name: newActivityName.trim(),
+        amount,
+        activityDate: selectedDate.toISOString(),
+        tripId,
+      });
 
-    // 폼 초기화
-    setNewActivityName('');
-    setNewActivityAmount('');
-    setShowAddActivityForm(false);
+      // 활동 목록 다시 조회
+      const updatedActivities = await searchActivities({ tripId });
+      setActivities(updatedActivities);
+
+      // 폼 초기화
+      setNewActivityName('');
+      setNewActivityAmount('');
+      setShowAddActivityForm(false);
+    } catch (error) {
+      console.error('활동 추가 실패:', error);
+      alert('활동 추가에 실패했습니다. 다시 시도해주세요.');
+    }
+  };
+
+  const handleActivityClick = (activity: Activity) => {
+    setEditingActivityId(activity.id);
+    // 현재 지출 금액들을 editingExpenses에 저장
+    const expensesMap: { [expenseId: string]: number } = {};
+    activity.expenses.forEach(expense => {
+      expensesMap[expense.id] = expense.amount;
+    });
+    setEditingExpenses(expensesMap);
+  };
+
+  const handleExpenseChange = (expenseId: string, amount: number) => {
+    setEditingExpenses(prev => ({
+      ...prev,
+      [expenseId]: amount,
+    }));
+  };
+
+  const handleUpdateActivity = async (activity: Activity) => {
+    if (!tripId) return;
+
+    try {
+      // 수정된 지출 금액들을 배열로 변환
+      const expenses = activity.expenses.map(expense => ({
+        expenseId: expense.id,
+        amount: editingExpenses[expense.id] ?? expense.amount,
+      }));
+
+      // 활동 수정 API 호출
+      await updateActivity(activity.id, { expenses });
+
+      // 활동 목록 다시 조회
+      const updatedActivities = await searchActivities({ tripId });
+      setActivities(updatedActivities);
+
+      // 수정 모드 종료
+      setEditingActivityId(null);
+      setEditingExpenses({});
+    } catch (error) {
+      console.error('활동 수정 실패:', error);
+      alert('활동 수정에 실패했습니다. 다시 시도해주세요.');
+    }
+  };
+
+  const calculateExpensesSum = (activity: Activity) => {
+    return activity.expenses.reduce((sum, expense) => {
+      const amount = editingActivityId === activity.id
+        ? (editingExpenses[expense.id] ?? expense.amount)
+        : expense.amount;
+      return sum + amount;
+    }, 0);
+  };
+
+  const getExpenseDifference = (activity: Activity) => {
+    const sum = calculateExpensesSum(activity);
+    return sum - (activity.amount ?? 0);
   };
 
   // 활동을 날짜별로 그룹화
@@ -358,21 +400,70 @@ function TripDetailPage() {
                       <h3 className="activity-date-header">
                         {formatDateHeader(dateString)}
                       </h3>
-                      {dateActivities.map((activity) => (
-                        <div key={activity.id} className="activity-item">
-                          <div className="activity-name">{activity.name}</div>
-                          <div className="activity-expenses">
-                            {activity.expenses.map((expense) => (
-                              <div key={expense.id} className="expense-item">
-                                <span className="expense-traveler">{expense.travelerName}</span>
-                                <span className="expense-amount">
-                                  {expense.amount.toLocaleString()}원
-                                </span>
+                      {dateActivities.map((activity) => {
+                        const isEditing = editingActivityId === activity.id;
+                        const difference = getExpenseDifference(activity);
+                        const hasError = isEditing && difference !== 0;
+
+                        return (
+                          <div key={activity.id} className="activity-item">
+                            <div
+                              className="activity-header"
+                              onClick={() => !isEditing && handleActivityClick(activity)}
+                              style={{ cursor: isEditing ? 'default' : 'pointer' }}
+                            >
+                              <div className="activity-name">{activity.name}</div>
+                              <div className={`activity-total ${hasError ? 'error' : ''}`}>
+                                {(activity.amount ?? 0).toLocaleString()}원
+                                {hasError && (
+                                  <span className="difference-indicator">
+                                    ({difference > 0 ? '+' : ''}{difference.toLocaleString()})
+                                  </span>
+                                )}
                               </div>
-                            ))}
+                            </div>
+                            <div className="activity-expenses">
+                              {activity.expenses.map((expense) => (
+                                <div key={expense.id} className="expense-item">
+                                  <span className="expense-traveler">{expense.travelerName}</span>
+                                  {isEditing ? (
+                                    <input
+                                      type="number"
+                                      className="expense-input"
+                                      value={editingExpenses[expense.id] ?? expense.amount}
+                                      onChange={(e) => handleExpenseChange(expense.id, parseInt(e.target.value) || 0)}
+                                      min="0"
+                                    />
+                                  ) : (
+                                    <span className="expense-amount">
+                                      {expense.amount.toLocaleString()}원
+                                    </span>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                            {isEditing && (
+                              <div className="activity-actions">
+                                <button
+                                  className="button-primary"
+                                  onClick={() => handleUpdateActivity(activity)}
+                                >
+                                  완료
+                                </button>
+                                <button
+                                  className="button-secondary"
+                                  onClick={() => {
+                                    setEditingActivityId(null);
+                                    setEditingExpenses({});
+                                  }}
+                                >
+                                  취소
+                                </button>
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   ))}
                 </div>

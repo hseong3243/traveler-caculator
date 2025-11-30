@@ -206,10 +206,35 @@
   gap: 0.75rem;
 }
 
+.activity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .activity-name {
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-text);
+  flex: 1;
+}
+
+.activity-total {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.activity-total.error {
+  color: #ef4444;
+}
+
+.difference-indicator {
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
+  color: #ef4444;
 }
 
 .activity-expenses {
@@ -236,6 +261,56 @@
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-text);
+}
+
+.expense-input {
+  width: 120px;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: right;
+  background-color: var(--color-background);
+}
+
+.expense-input:focus {
+  outline: none;
+  border-color: var(--color-button-bg);
+}
+
+.activity-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.activity-actions .button-primary,
+.activity-actions .button-secondary {
+  flex: 1;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.button-secondary {
+  background-color: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  padding: 1rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.button-secondary:hover {
+  background-color: var(--color-input-bg);
+}
+
+.button-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* 모바일 최적화 */
