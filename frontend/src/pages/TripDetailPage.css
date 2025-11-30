@@ -117,7 +117,8 @@
   background-color: var(--color-button-hover);
 }
 
-.add-traveler-form {
+.add-traveler-form,
+.add-activity-form {
   background-color: var(--color-input-bg);
   border-radius: 12px;
   padding: 1rem;
@@ -128,12 +129,14 @@
   align-items: center;
 }
 
-.add-traveler-form .input-field {
+.add-traveler-form .input-field,
+.add-activity-form .input-field {
   flex: 1;
   min-width: 0;
 }
 
-.add-traveler-form .button-primary {
+.add-traveler-form .button-primary,
+.add-activity-form .button-primary {
   flex-shrink: 0;
   width: auto;
   padding: 1rem 1.5rem;
@@ -250,12 +253,14 @@
     font-size: 1rem;
   }
 
-  .add-traveler-form {
+  .add-traveler-form,
+  .add-activity-form {
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .add-traveler-form .button-primary {
+  .add-traveler-form .button-primary,
+  .add-activity-form .button-primary {
     width: 100%;
   }
 }

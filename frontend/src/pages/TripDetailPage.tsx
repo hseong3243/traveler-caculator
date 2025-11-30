@@ -35,6 +35,9 @@ function TripDetailPage() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [newTravelerName, setNewTravelerName] = useState('');
   const [newTravelerBudget, setNewTravelerBudget] = useState('');
+  const [showAddActivityForm, setShowAddActivityForm] = useState(false);
+  const [newActivityName, setNewActivityName] = useState('');
+  const [newActivityAmount, setNewActivityAmount] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
   // 여행 정보 및 여행자 목록 가져오기
@@ -144,6 +147,34 @@ function TripDetailPage() {
       console.error('여행자 추가 실패:', error);
       alert('여행자 추가에 실패했습니다. 다시 시도해주세요.');
     }
+  };
+
+  const handleAddActivity = () => {
+    if (!selectedDate) return;
+
+    if (!newActivityName.trim()) {
+      alert('활동 이름을 입력해주세요.');
+      return;
+    }
+
+    const amount = parseInt(newActivityAmount);
+    if (!amount || amount <= 0) {
+      alert('지출 금액을 입력해주세요.');
+      return;
+    }
+
+    // TODO: API 호출 구현 예정
+    console.log('활동 추가:', {
+      name: newActivityName.trim(),
+      amount,
+      activityDate: selectedDate.toISOString(),
+      tripId,
+    });
+
+    // 폼 초기화
+    setNewActivityName('');
+    setNewActivityAmount('');
+    setShowAddActivityForm(false);
   };
 
   // 활동을 날짜별로 그룹화
@@ -281,12 +312,38 @@ function TripDetailPage() {
                 {selectedDate && (
                   <button
                     className="add-activity-button"
-                    onClick={() => console.log('활동 추가')}
+                    onClick={() => setShowAddActivityForm(!showAddActivityForm)}
                   >
-                    +
+                    {showAddActivityForm ? '−' : '+'}
                   </button>
                 )}
               </div>
+
+              {showAddActivityForm && selectedDate && (
+                <div className="add-activity-form">
+                  <input
+                    type="text"
+                    className="input-field"
+                    placeholder="활동 이름"
+                    value={newActivityName}
+                    onChange={(e) => setNewActivityName(e.target.value)}
+                  />
+                  <input
+                    type="number"
+                    className="input-field"
+                    placeholder="지출 금액 (원)"
+                    value={newActivityAmount}
+                    onChange={(e) => setNewActivityAmount(e.target.value)}
+                    min="1"
+                  />
+                  <button
+                    className="button-primary"
+                    onClick={handleAddActivity}
+                  >
+                    추가
+                  </button>
+                </div>
+              )}
 
               {groupActivitiesByDate().length === 0 ? (
                 <p className="empty-message">
