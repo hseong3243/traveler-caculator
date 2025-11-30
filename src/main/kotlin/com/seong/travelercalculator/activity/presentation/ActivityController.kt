@@ -65,4 +65,11 @@ class ActivityController(
             )
         )
     }
+
+    @DeleteMapping("/api/v1/activities/{id}")
+    fun deleteActivity(
+        @PathVariable("id") activityId: String
+    ) {
+        activityCommandService.deleteActivity(activityId)
+    }
 }

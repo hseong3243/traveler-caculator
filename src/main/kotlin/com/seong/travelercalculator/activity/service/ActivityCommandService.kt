@@ -61,4 +61,11 @@ class ActivityCommandService(
             it.expenseId to it.amount
         })
     }
+
+    /**
+     * 활동을 삭제한다.
+     */
+    fun deleteActivity(activityId: String) {
+        activityRepository.deleteById(activityId)
+    }
 }
