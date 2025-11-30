@@ -10,13 +10,28 @@ interface Traveler {
   budget: number;
 }
 
+interface Activity {
+  id: string;
+  name: string;
+  activityDate: string;
+  expenses: {
+    id: string;
+    amount: number;
+    travelerName: string;
+  }[];
+}
+
+type TabType = 'travelers' | 'activities';
+
 function TripDetailPage() {
   const { tripId } = useParams<{ tripId: string }>();
   const [tripName, setTripName] = useState('');
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [activeTab, setActiveTab] = useState<TabType>('travelers');
   const [travelers, setTravelers] = useState<Traveler[]>([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newTravelerName, setNewTravelerName] = useState('');
   const [newTravelerBudget, setNewTravelerBudget] = useState('');
@@ -38,6 +53,37 @@ function TripDetailPage() {
         // 여행자 목록 조회
         const travelerList = await searchTravelers({ tripId });
         setTravelers(travelerList);
+
+        // TODO: 활동 목록 조회 API 호출
+        // 임시 데이터
+        setActivities([
+          {
+            id: '1',
+            name: '아사쿠사 관광',
+            activityDate: new Date(trip.startDate).toISOString(),
+            expenses: [
+              { id: 'e1', amount: 30000, travelerName: '홍길동' },
+              { id: 'e2', amount: 30000, travelerName: '김철수' },
+            ],
+          },
+          {
+            id: '2',
+            name: '스카이트리',
+            activityDate: new Date(trip.startDate).toISOString(),
+            expenses: [
+              { id: 'e3', amount: 50000, travelerName: '홍길동' },
+            ],
+          },
+          {
+            id: '3',
+            name: '시부야 쇼핑',
+            activityDate: new Date(new Date(trip.startDate).getTime() + 24 * 60 * 60 * 1000).toISOString(),
+            expenses: [
+              { id: 'e4', amount: 100000, travelerName: '홍길동' },
+              { id: 'e5', amount: 80000, travelerName: '김철수' },
+            ],
+          },
+        ]);
       } catch (error) {
         console.error('여행 정보 조회 실패:', error);
         alert('여행 정보를 불러오는데 실패했습니다.');
@@ -84,6 +130,35 @@ function TripDetailPage() {
     setShowAddForm(false);
   };
 
+  // 활동을 날짜별로 그룹화
+  const groupActivitiesByDate = () => {
+    const grouped: { [key: string]: Activity[] } = {};
+
+    const filteredActivities = selectedDate
+      ? activities.filter(activity => {
+          const activityDate = new Date(activity.activityDate);
+          return activityDate.toDateString() === selectedDate.toDateString();
+        })
+      : activities;
+
+    filteredActivities.forEach(activity => {
+      const date = new Date(activity.activityDate).toDateString();
+      if (!grouped[date]) {
+        grouped[date] = [];
+      }
+      grouped[date].push(activity);
+    });
+
+    return Object.entries(grouped).sort(([dateA], [dateB]) =>
+      new Date(dateA).getTime() - new Date(dateB).getTime()
+    );
+  };
+
+  const formatDateHeader = (dateString: string) => {
+    const date = new Date(dateString);
+    return `${date.getMonth() + 1}월 ${date.getDate()}일`;
+  };
+
   if (isLoading) {
     return (
       <div className="page-container">
@@ -113,60 +188,124 @@ function TripDetailPage() {
             />
           </section>
 
-          <section className="travelers-section">
-            <div className="section-header">
-              <h2 className="section-title">여행자</h2>
-              <button
-                className="add-traveler-button"
-                onClick={() => setShowAddForm(!showAddForm)}
-              >
-                {showAddForm ? '−' : '+'}
-              </button>
-            </div>
+          <div className="tab-selector">
+            <button
+              className={`tab-button ${activeTab === 'travelers' ? 'active' : ''}`}
+              onClick={() => setActiveTab('travelers')}
+            >
+              여행자
+            </button>
+            <button
+              className={`tab-button ${activeTab === 'activities' ? 'active' : ''}`}
+              onClick={() => setActiveTab('activities')}
+            >
+              활동
+            </button>
+          </div>
 
-            {showAddForm && (
-              <div className="add-traveler-form">
-                <input
-                  type="text"
-                  className="input-field"
-                  placeholder="이름"
-                  value={newTravelerName}
-                  onChange={(e) => setNewTravelerName(e.target.value)}
-                />
-                <input
-                  type="number"
-                  className="input-field"
-                  placeholder="예산 (원)"
-                  value={newTravelerBudget}
-                  onChange={(e) => setNewTravelerBudget(e.target.value)}
-                  min="0"
-                />
+          {activeTab === 'travelers' ? (
+            <section className="travelers-section">
+                <div className="section-header">
+                <h2 className="section-title">여행자</h2>
                 <button
-                  className="button-primary"
-                  onClick={handleAddTraveler}
+                  className="add-traveler-button"
+                  onClick={() => setShowAddForm(!showAddForm)}
                 >
-                  추가
+                  {showAddForm ? '−' : '+'}
                 </button>
               </div>
-            )}
 
-            <div className="travelers-list">
-              {travelers.length === 0 ? (
-                <p className="empty-message">아직 여행자가 없습니다.</p>
-              ) : (
-                travelers.map((traveler) => (
-                  <div key={traveler.id} className="traveler-item">
-                    <div className="traveler-info">
-                      <span className="traveler-name">{traveler.name}</span>
-                      <span className="traveler-budget">
-                        {traveler.budget.toLocaleString()}원
-                      </span>
-                    </div>
-                  </div>
-                ))
+              {showAddForm && (
+                <div className="add-traveler-form">
+                  <input
+                    type="text"
+                    className="input-field"
+                    placeholder="이름"
+                    value={newTravelerName}
+                    onChange={(e) => setNewTravelerName(e.target.value)}
+                  />
+                  <input
+                    type="number"
+                    className="input-field"
+                    placeholder="예산 (원)"
+                    value={newTravelerBudget}
+                    onChange={(e) => setNewTravelerBudget(e.target.value)}
+                    min="0"
+                  />
+                  <button
+                    className="button-primary"
+                    onClick={handleAddTraveler}
+                  >
+                    추가
+                  </button>
+                </div>
               )}
-            </div>
-          </section>
+
+              <div className="travelers-list">
+                {travelers.length === 0 ? (
+                  <p className="empty-message">아직 여행자가 없습니다.</p>
+                ) : (
+                  travelers.map((traveler) => (
+                    <div key={traveler.id} className="traveler-item">
+                      <div className="traveler-info">
+                        <span className="traveler-name">{traveler.name}</span>
+                        <span className="traveler-budget">
+                          {traveler.budget.toLocaleString()}원
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
+          ) : (
+            <section className="activities-section">
+              <div className="section-header">
+                <h2 className="section-title">활동</h2>
+                {selectedDate && (
+                  <button
+                    className="add-activity-button"
+                    onClick={() => console.log('활동 추가')}
+                  >
+                    +
+                  </button>
+                )}
+              </div>
+
+              {groupActivitiesByDate().length === 0 ? (
+                <p className="empty-message">
+                  {selectedDate
+                    ? '선택한 날짜에 활동이 없습니다.'
+                    : '아직 활동이 없습니다.'}
+                </p>
+              ) : (
+                <div className="activities-list">
+                  {groupActivitiesByDate().map(([dateString, dateActivities]) => (
+                    <div key={dateString} className="activity-date-group">
+                      <h3 className="activity-date-header">
+                        {formatDateHeader(dateString)}
+                      </h3>
+                      {dateActivities.map((activity) => (
+                        <div key={activity.id} className="activity-item">
+                          <div className="activity-name">{activity.name}</div>
+                          <div className="activity-expenses">
+                            {activity.expenses.map((expense) => (
+                              <div key={expense.id} className="expense-item">
+                                <span className="expense-traveler">{expense.travelerName}</span>
+                                <span className="expense-amount">
+                                  {expense.amount.toLocaleString()}원
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
         </div>
       )}
     </div>

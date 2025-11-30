@@ -53,7 +53,39 @@
   margin-bottom: 1rem;
 }
 
+.tab-selector {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.tab-button {
+  flex: 1;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.tab-button:hover {
+  background-color: var(--color-input-bg);
+}
+
+.tab-button.active {
+  background-color: var(--color-button-bg);
+  color: var(--color-button-text);
+  border-color: var(--color-button-bg);
+}
+
 .travelers-section {
+  margin-bottom: 2rem;
+}
+
+.activities-section {
   margin-bottom: 2rem;
 }
 
@@ -64,7 +96,8 @@
   margin-bottom: 1rem;
 }
 
-.add-traveler-button {
+.add-traveler-button,
+.add-activity-button {
   background-color: var(--color-button-bg);
   color: var(--color-button-text);
   width: 36px;
@@ -79,7 +112,8 @@
   line-height: 1;
 }
 
-.add-traveler-button:hover {
+.add-traveler-button:hover,
+.add-activity-button:hover {
   background-color: var(--color-button-hover);
 }
 
@@ -139,6 +173,66 @@
 .traveler-budget {
   font-size: 0.875rem;
   color: var(--color-text-secondary);
+}
+
+.activities-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.activity-date-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.activity-date-header {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.activity-item {
+  background-color: var(--color-input-bg);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.activity-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.activity-expenses {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.expense-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--color-background);
+  border-radius: 8px;
+}
+
+.expense-traveler {
+  font-size: 0.875rem;
+  color: var(--color-text);
+}
+
+.expense-amount {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 /* 모바일 최적화 */
