@@ -35,6 +35,17 @@ function CreateTripPage() {
   const isDateRangeValid = dateRange.startDate && dateRange.endDate;
   const isTripNameValid = tripName.trim().length > 0;
 
+  const formatDate = (date: Date) => {
+    return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
+  };
+
+  const calculateTripDays = () => {
+    if (!dateRange.startDate || !dateRange.endDate) return 0;
+    const diffTime = Math.abs(dateRange.endDate.getTime() - dateRange.startDate.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays + 1; // 시작일 포함
+  };
+
   return (
     <div className="page-container">
       {step === 'date' ? (
@@ -66,6 +77,20 @@ function CreateTripPage() {
           </div>
 
           <div className="page-content trip-name-content">
+            <div className="trip-date-info">
+              <div className="trip-date-range">
+                <span className="trip-date-label">여행 기간</span>
+                <div className="trip-dates">
+                  {dateRange.startDate && formatDate(dateRange.startDate)}
+                  {' ~ '}
+                  {dateRange.endDate && formatDate(dateRange.endDate)}
+                </div>
+              </div>
+              <div className="trip-duration">
+                <span className="duration-days">{calculateTripDays()}</span>일
+              </div>
+            </div>
+
             <input
               type="text"
               className="input-field trip-name-input"
