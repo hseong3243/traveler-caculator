@@ -24,6 +24,7 @@ class Activity(
     @field:JoinColumn(name = "trip_id", nullable = false)
     val trip: Trip,
     val activityDate: ZonedDateTime,
+    val amount: Int,
     @field:OneToMany(fetch = FetchType.EAGER, cascade = [CascadeType.ALL], orphanRemoval = true)
     @field:JoinColumn(name = "activity_id", nullable = false)
     val expenses: List<Expense>,

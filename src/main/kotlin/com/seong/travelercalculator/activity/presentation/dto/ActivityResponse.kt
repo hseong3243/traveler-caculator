@@ -7,6 +7,7 @@ data class ActivityResponse(
     val id: String,
     val name: String,
     val activityDate: ZonedDateTime,
+    val amount: Int,
     val expenses: List<ExpenseResponse>,
 ) {
     companion object {
@@ -15,6 +16,7 @@ data class ActivityResponse(
                 id = activity.id,
                 name = activity.name,
                 activityDate = activity.activityDate,
+                amount = activity.amount,
                 expenses = activity.expenses.map { ExpenseResponse.from(it) }
             )
         }

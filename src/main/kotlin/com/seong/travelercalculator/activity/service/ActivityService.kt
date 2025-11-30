@@ -32,6 +32,7 @@ class ActivityService(
             name = request.name,
             trip = trip,
             activityDate = request.activityDate,
+            amount = request.amount,
             expenses = distributeAmount(request.amount, travelers),
         )
         return activityRepository.save(activity)
