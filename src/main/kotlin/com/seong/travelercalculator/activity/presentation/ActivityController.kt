@@ -4,6 +4,7 @@ import com.seong.travelercalculator.activity.presentation.dto.ActivityResponse
 import com.seong.travelercalculator.activity.presentation.dto.UpdateActivityRequest
 import com.seong.travelercalculator.activity.service.ActivityService
 import com.seong.travelercalculator.activity.service.dto.CreateActivityRequest
+import com.seong.travelercalculator.activity.service.dto.SearchActivityRequest
 import com.seong.travelercalculator.activity.service.dto.UpdateActivityCommand
 import com.seong.travelercalculator.common.presentation.ApiResponse
 import org.springframework.web.bind.annotation.*
@@ -29,6 +30,16 @@ class ActivityController(
     fun getActivity(@PathVariable("id") activityId: String): ApiResponse<ActivityResponse> {
         return ApiResponse(
             data = ActivityResponse.from(activityService.getActivityById(activityId))
+        )
+    }
+
+    /**
+     * 활동 목록을 조회한다.
+     */
+    @GetMapping("/api/v1/activities")
+    fun searchActivities(request: SearchActivityRequest): ApiResponse<List<ActivityResponse>> {
+        return ApiResponse(
+            data = activityService.findAll(request).map { ActivityResponse.from(it) }
         )
     }
 

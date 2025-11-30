@@ -14,7 +14,7 @@ data class ActivityResponse(
             return ActivityResponse(
                 id = activity.id,
                 name = activity.name,
-                activityDate = activity.activityData,
+                activityDate = activity.activityDate,
                 expenses = activity.expenses.map { ExpenseResponse.from(it) }
             )
         }

@@ -4,6 +4,7 @@ import com.seong.travelercalculator.activity.domain.Activity
 import com.seong.travelercalculator.activity.domain.ActivityRepository
 import com.seong.travelercalculator.activity.domain.Expense
 import com.seong.travelercalculator.activity.service.dto.CreateActivityRequest
+import com.seong.travelercalculator.activity.service.dto.SearchActivityRequest
 import com.seong.travelercalculator.activity.service.dto.UpdateActivityCommand
 import com.seong.travelercalculator.traveler.domain.Traveler
 import com.seong.travelercalculator.traveler.service.TravelerService
@@ -30,7 +31,7 @@ class ActivityService(
         val activity = Activity(
             name = request.name,
             trip = trip,
-            activityData = request.activityDate,
+            activityDate = request.activityDate,
             expenses = distributeAmount(request.amount, travelers),
         )
         return activityRepository.save(activity)
@@ -53,6 +54,13 @@ class ActivityService(
     fun getActivityById(activityId: String): Activity {
         return activityRepository.findByIdOrNull(activityId)
             ?: throw NoSuchElementException("존재하지 않는 활동입니다.")
+    }
+
+    fun findAll(request: SearchActivityRequest): List<Activity> {
+        request.activityDate?.let {
+            return activityRepository.findAllByTripIdAndActivityDate(request.tripId, request.activityDate)
+        }
+        return activityRepository.findAllByTripId(request.tripId)
     }
 
     /**
