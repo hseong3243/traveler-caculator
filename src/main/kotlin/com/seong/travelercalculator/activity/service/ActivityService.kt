@@ -70,8 +70,8 @@ class ActivityService(
     fun updateActivity(request: UpdateActivityCommand) {
         val activity = getActivityById(request.activityId)
 
-        request.expenses.forEach {
-            activity.changeExpenseAmount(it.expenseId, it.amount)
-        }
+        activity.changeExpensesAmount(request.expenses.map {
+            it.expenseId to it.amount
+        })
     }
 }
