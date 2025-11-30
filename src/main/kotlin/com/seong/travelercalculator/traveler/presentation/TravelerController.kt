@@ -38,7 +38,7 @@ class TravelerController(
     @GetMapping("/api/v1/travelers")
     fun searchTravelers(request: SearchTravelerRequest): ApiResponse<List<TravelerResponse>> {
         return ApiResponse(
-            data = travelerQueryService.findAllByTripId(request.tripId)
+            data = travelerQueryService.findAllByTipIdWithCalculated(request.tripId)
                 .map { TravelerResponse.from(it) }
         )
     }
