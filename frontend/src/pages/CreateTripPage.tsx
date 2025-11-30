@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import DateRangePicker from '../components/DateRangePicker';
+import { createTrip } from '../api';
 import './CreateTripPage.css';
 
 interface DateRange {
@@ -16,6 +17,7 @@ function CreateTripPage() {
     endDate: null,
   });
   const [tripName, setTripName] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleDateComplete = () => {
     if (dateRange.startDate && dateRange.endDate) {
@@ -23,13 +25,30 @@ function CreateTripPage() {
     }
   };
 
-  const handleCreateTrip = () => {
-    console.log('여행 생성:', {
-      name: tripName,
-      startDate: dateRange.startDate,
-      endDate: dateRange.endDate,
-    });
-    // TODO: API 호출
+  const handleCreateTrip = async () => {
+    if (!dateRange.startDate || !dateRange.endDate || !tripName.trim()) {
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const trip = await createTrip({
+        name: tripName.trim(),
+        password: null,
+        startDate: dateRange.startDate.toISOString(),
+        endDate: dateRange.endDate.toISOString(),
+      });
+
+      console.log('여행 생성 성공:', trip);
+      // TODO: 성공 시 다음 페이지로 이동
+      alert(`여행이 생성되었습니다!\n여행 ID: ${trip.id}\n이름: ${trip.name}`);
+    } catch (error) {
+      console.error('여행 생성 실패:', error);
+      alert('여행 생성에 실패했습니다. 다시 시도해주세요.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const isDateRangeValid = dateRange.startDate && dateRange.endDate;
@@ -105,9 +124,9 @@ function CreateTripPage() {
             <button
               className="button-primary"
               onClick={handleCreateTrip}
-              disabled={!isTripNameValid}
+              disabled={!isTripNameValid || isLoading}
             >
-              여행 생성
+              {isLoading ? '생성 중...' : '여행 생성'}
             </button>
           </div>
         </>
