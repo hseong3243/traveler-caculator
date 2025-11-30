@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import DateList from '../components/DateList';
-import { getTrip, searchTravelers } from '../api';
+import { getTrip, searchTravelers, createTraveler, updateTraveler } from '../api';
 import './TripDetailPage.css';
 
 interface Traveler {
@@ -106,7 +106,9 @@ function TripDetailPage() {
     }
   };
 
-  const handleAddTraveler = () => {
+  const handleAddTraveler = async () => {
+    if (!tripId) return;
+
     if (!newTravelerName.trim()) {
       alert('여행자 이름을 입력해주세요.');
       return;
@@ -118,16 +120,30 @@ function TripDetailPage() {
       return;
     }
 
-    const newTraveler: Traveler = {
-      id: Date.now().toString(),
-      name: newTravelerName.trim(),
-      budget,
-    };
+    try {
+      // 여행자 생성 API 호출
+      const createdTraveler = await createTraveler({
+        name: newTravelerName.trim(),
+        tripId,
+      });
 
-    setTravelers([...travelers, newTraveler]);
-    setNewTravelerName('');
-    setNewTravelerBudget('');
-    setShowAddForm(false);
+      // 예산이 0이 아니면 수정 API 호출
+      if (budget > 0) {
+        await updateTraveler(createdTraveler.id, { budget });
+      }
+
+      // 여행자 목록 다시 조회
+      const updatedTravelers = await searchTravelers({ tripId });
+      setTravelers(updatedTravelers);
+
+      // 폼 초기화
+      setNewTravelerName('');
+      setNewTravelerBudget('');
+      setShowAddForm(false);
+    } catch (error) {
+      console.error('여행자 추가 실패:', error);
+      alert('여행자 추가에 실패했습니다. 다시 시도해주세요.');
+    }
   };
 
   // 활동을 날짜별로 그룹화
