@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import DateList from '../components/DateList';
+import { getTrip, searchTravelers } from '../api';
 import './TripDetailPage.css';
 
 interface Traveler {
@@ -19,13 +20,33 @@ function TripDetailPage() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [newTravelerName, setNewTravelerName] = useState('');
   const [newTravelerBudget, setNewTravelerBudget] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
-  // TODO: API로 여행 정보 가져오기
+  // 여행 정보 및 여행자 목록 가져오기
   useEffect(() => {
-    // 임시 데이터
-    setTripName('도쿄 여행');
-    setStartDate(new Date(2024, 11, 1));
-    setEndDate(new Date(2024, 11, 5));
+    const fetchTripData = async () => {
+      if (!tripId) return;
+
+      setIsLoading(true);
+      try {
+        // 여행 정보 조회
+        const trip = await getTrip(tripId);
+        setTripName(trip.name);
+        setStartDate(new Date(trip.startDate));
+        setEndDate(new Date(trip.endDate));
+
+        // 여행자 목록 조회
+        const travelerList = await searchTravelers({ tripId });
+        setTravelers(travelerList);
+      } catch (error) {
+        console.error('여행 정보 조회 실패:', error);
+        alert('여행 정보를 불러오는데 실패했습니다.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchTripData();
   }, [tripId]);
 
   const handleShare = async () => {
@@ -62,6 +83,14 @@ function TripDetailPage() {
     setNewTravelerBudget('');
     setShowAddForm(false);
   };
+
+  if (isLoading) {
+    return (
+      <div className="page-container">
+        <div className="loading-message">여행 정보를 불러오는 중...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="page-container">
